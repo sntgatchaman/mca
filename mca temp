@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA-IV Review: Maglev Train Prototype</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            margin: 0;
+            padding: 10px;
+            color: #1E293B;
+            box-sizing: border-box;
+        }
+
+        .mca-header {
+            background: #1E1B4B; 
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #6366F1; 
+        }
+
+        .mca-header h2 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .mca-header span { font-size: 0.85rem; color: #E0E7FF; font-weight: bold; }
+
+        .split-container {
+            display: flex;
+            flex-direction: row; 
+            flex-wrap: nowrap; 
+            background: #FFFFFF;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #E2E8F0;
+            border-top: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            height: 650px; 
+            overflow: hidden; 
+        }
+
+        /* Left Panel */
+        .info-panel {
+            width: 55%; 
+            border-right: 2px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            background: #FFFFFF;
+            position: relative;
+            overflow-y: auto; 
+        }
+
+        .tabs-container {
+            display: flex;
+            background: #F1F5F9;
+            border-bottom: 2px solid #E2E8F0;
+            position: sticky;
+            top: 0;
+            z-index: 100; 
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            font-weight: bold;
+            color: #64748B;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover { background: #E2E8F0; }
+        .tab-btn.active { color: #1E1B4B; border-bottom-color: #6366F1; background: white; }
+
+        .tab-content { padding: 20px; display: none; line-height: 1.5; font-size: 0.95rem; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .mca-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.85rem; }
+        .mca-table th, .mca-table td { border: 1px solid #CBD5E1; padding: 8px; text-align: center; }
+        .mca-table th { background: #EEF2FF; color: #1E1B4B; }
+
+        .svg-container {
+            width: 100%; background: #FAFAF9; border: 3px solid #CBD5E1;
+            border-radius: 8px; margin-top: 15px; display: flex; flex-direction: column;
+            align-items: center; overflow: hidden; padding: 10px; box-sizing: border-box;
+        }
+
+        .sim-controls { display: flex; width: 100%; gap: 15px; margin-bottom: 10px; }
+        .control-group { flex: 1; background: #F8FAFC; padding: 10px; border-radius: 6px; border: 1px solid #E2E8F0; }
+        .control-group label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: bold; color: #334155; margin-bottom: 5px; }
+        input[type=range] { width: 100%; accent-color: #6366F1; cursor: pointer; }
+        
+        .btn-launch { width: 100%; padding: 10px; background: #EF4444; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: all 0.2s; }
+        .btn-launch:hover { background: #DC2626; }
+
+        canvas { background-color: #E2E8F0; border-radius: 6px; max-width: 100%; border: 1px solid #CBD5E1; }
+
+        /* Right Panel */
+        .question-panel {
+            width: 45%; padding: 20px; display: flex; flex-direction: column;
+            background: #F8FAFC; overflow-y: auto; box-sizing: border-box;
+        }
+
+        .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #E2E8F0; }
+        .q-number { font-weight: 800; color: #6366F1; font-size: 1.1rem; }
+        
+        .question-content { display: none; }
+        .question-content.active { display: block; animation: fadeIn 0.3s; }
+
+        .q-text { font-weight: 600; margin-bottom: 15px; font-size: 1rem; }
+
+        .mc-option {
+            display: block; padding: 10px 12px; margin-bottom: 8px; background: white;
+            border: 2px solid #E2E8F0; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;
+        }
+        .mc-option:hover { border-color: #A5B4FC; background: #EEF2FF; }
+        .mc-option.selected { border-color: #6366F1; background: #EEF2FF; font-weight: bold; }
+        .mc-option.correct { border-color: #10B981; background: #D1FAE5; }
+        .mc-option.incorrect { border-color: #EF4444; background: #FEE2E2; }
+
+        .inline-select {
+            padding: 3px 6px; font-size: 0.95rem; font-family: 'Inter'; font-weight: bold;
+            color: #4338CA; border: 2px dashed #6366F1; border-radius: 4px; background: #EEF2FF;
+            outline: none; cursor: pointer; margin: 0 4px;
+        }
+        .inline-select.correct { border-color: #10B981; background: #D1FAE5; color: #047857; border-style: solid; }
+        .inline-select.incorrect { border-color: #EF4444; background: #FEE2E2; color: #B91C1C; border-style: solid; }
+
+        textarea {
+            width: 100%; height: 160px; padding: 10px; border: 2px solid #E2E8F0;
+            border-radius: 6px; font-family: 'Inter'; font-size: 0.95rem; resize: vertical; margin-bottom: 15px; box-sizing: border-box;
+        }
+
+        .q-nav { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 15px; border-top: 2px solid #E2E8F0; }
+
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+        .btn-secondary { background: #E2E8F0; color: #475569; }
+        .btn-secondary:hover { background: #CBD5E1; }
+        .btn-primary { background: #1E1B4B; color: white; }
+        .btn-primary:hover { background: #312E81; }
+        .btn-check { background: #6366F1; color: white; width: 100%; margin-top: 10px; font-size: 1rem;}
+        .btn-check:hover { background: #4F46E5; }
+
+        .feedback-box { margin-top: 15px; padding: 12px; border-radius: 6px; font-size: 0.9rem; display: none; }
+        .feedback-box.correct { background: #D1FAE5; color: #047857; border: 1px solid #10B981; display: block; }
+        .feedback-box.incorrect { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; display: block; }
+        .feedback-box.info { background: #EFF6FF; color: #1E3A8A; border: 1px solid #3B82F6; display: block; }
+
+    </style>
+</head>
+<body>
+
+    <div class="mca-header">
+        <h2><i class="fas fa-train" style="color:#818CF8;"></i> Phenomenon: Maglev Prototype</h2>
+        <span>Grade 8 | Unit 3: Magnetic Fields</span>
+    </div>
+
+    <div class="split-container">
+        
+        <div class="info-panel">
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="showSubTab(this, 'tabA')"><i class="fas fa-gamepad"></i> Tab A: Simulator</button>
+                <button class="tab-btn" onclick="showSubTab(this, 'tabB')"><i class="fas fa-table"></i> Tab B: Data</button>
+                <button class="tab-btn" onclick="showSubTab(this, 'tabC')"><i class="fas fa-project-diagram"></i> Tab C: Model</button>
+            </div>
+
+            <div class="tab-content active" id="tabA">
+                <h3 style="margin-top:0;">Magnetic Load Simulator</h3>
+                <p>Engineers are testing a Maglev (Magnetic Levitation) train prototype. The train uses magnets to float above the track. Adjust the cargo mass below, apply the load, and observe the gap distance!</p>
+                
+                <div class="svg-container" style="background: white;">
+                    <div class="sim-controls">
+                        <div class="control-group">
+                            <label>Added Cargo Mass: <span id="lbl-cargo-mass">0 kg</span></label>
+                            <input type="range" id="slide-cargo" min="0" max="2000" step="500" value="0" oninput="updateSim()">
+                        </div>
+                    </div>
+                    <button class="btn-launch" onclick="loadCargo()"><i class="fas fa-box-open"></i> APPLY CARGO LOAD</button>
+                    
+                    <canvas id="simCanvas" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tabB">
+                <h3 style="margin-top:0;">Load Testing Data Log</h3>
+                <p>Engineers placed different amounts of mass onto the train prototype. They then measured the "Gap"—the distance between the bottom of the train and the top of the track.</p>
+                
+                <table class="mca-table">
+                    <tr>
+                        <th>Test Run</th>
+                        <th>Added Cargo Mass (kg)</th>
+                        <th>Gap Distance (mm)</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>0</td>
+                        <td><span style="color:#10B981; font-weight:bold;">50</span></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>500</td>
+                        <td><span style="color:#10B981; font-weight:bold;">35</span></td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>1,000</td>
+                        <td><span style="color:#F59E0B; font-weight:bold;">22</span></td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>1,500</td>
+                        <td><span style="color:#EF4444; font-weight:bold;">12</span></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>2,000</td>
+                        <td><span style="color:#EF4444; font-weight:bold;">5 (Warning)</span></td>
+                    </tr>
+                </table>
+                <p style="font-size: 0.8rem; font-style: italic; color: #64748B;">*The track's magnetic power level was kept constant during all tests.</p>
+            </div>
+
+            <div class="tab-content" id="tabC">
+                <h3 style="margin-top:0;">Pole Alignment Diagram</h3>
+                <p>This cross-section model shows how the engineers arranged the magnets to make the train float. Notice the alignment of the North (N) and South (S) poles.</p>
+                
+                <div class="svg-container" style="background: white;">
+                    <svg viewBox="0 0 350 200" width="100%" height="200px">
+                        <rect x="0" y="0" width="350" height="200" fill="#F8FAFC" rx="8"/>
+                        
+                        <path d="M 50 80 Q 175 60 300 80 L 300 110 L 50 110 Z" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+                        <text x="175" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">Maglev Train</text>
+                        
+                        <rect x="100" y="110" width="150" height="20" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+                        <text x="175" y="125" text-anchor="middle" font-size="12" font-weight="bold" fill="white">NORTH (N)</text>
+                        
+                        <rect x="100" y="160" width="150" height="20" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+                        <text x="175" y="175" text-anchor="middle" font-size="12" font-weight="bold" fill="white">NORTH (N)</text>
+
+                        <rect x="20" y="180" width="310" height="20" fill="#475569"/>
+                        
+                        <path d="M 120 135 L 120 155 M 115 140 L 120 135 L 125 140 M 115 150 L 120 155 L 125 150" stroke="#3B82F6" stroke-width="2" fill="none"/>
+                        <path d="M 230 135 L 230 155 M 225 140 L 230 135 L 235 140 M 225 150 L 230 155 L 235 150" stroke="#3B82F6" stroke-width="2" fill="none"/>
+                        
+                        <text x="175" y="149" text-anchor="middle" font-size="12" font-weight="bold" fill="#3B82F6">Repelling Force</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-panel">
+            <div class="q-header">
+                <span class="q-number" id="q-counter">Item 1 of 5</span>
+                <span style="font-size: 0.85rem; color: #64748B;">MN Standard 8P.1.1.1.2</span>
+            </div>
+
+            <div class="question-content active" id="q1">
+                <div class="q-text">Based on the Experiment Data in Tab B and the Simulator in Tab A, what claim can be made about the relationship between distance and magnetic force?</div>
+                
+                <label class="mc-option" onclick="selectMC(this, 'q1')">
+                    <input type="radio" name="q1" value="A" style="display:none;">
+                    A. Magnetic force is weaker when objects are closer together, causing the gap to shrink.
+                </label>
+                <label class="mc-option" onclick="selectMC(this, 'q1')">
+                    <input type="radio" name="q1" value="B" style="display:none;">
+                    B. The repelling magnetic force gets stronger as the train gets closer to the track, eventually stopping the added mass from sinking further.
+                </label>
+                <label class="mc-option" onclick="selectMC(this, 'q1')">
+                    <input type="radio" name="q1" value="C" style="display:none;">
+                    C. Added mass creates its own magnetic field, which cancels out the track's magnetic field.
+                </label>
+                <label class="mc-option" onclick="selectMC(this, 'q1')">
+                    <input type="radio" name="q1" value="D" style="display:none;">
+                    D. The distance between the magnets has no effect on the strength of the magnetic field holding the train up.
+                </label>
+
+                <button class="btn btn-check" onclick="checkQ1()">Check Answer</button>
+                <div class="feedback-box" id="fb-q1"></div>
+            </div>
+
+            <div class="question-content" id="q2">
+                <div class="q-text">A rival engineering team builds an identical train but sets their track's electromagnets to a LOWER power level (creating a weaker magnetic field). If they add exactly 1,000 kg of cargo, how will their gap distance compare to the data in Tab B?</div>
+                
+                <label class="mc-option" onclick="selectMC(this, 'q2')">
+                    <input type="radio" name="q2" value="A" style="display:none;">
+                    A. It will be exactly 22 mm because the cargo mass is the same.
+                </label>
+                <label class="mc-option" onclick="selectMC(this, 'q2')">
+                    <input type="radio" name="q2" value="B" style="display:none;">
+                    B. It will be less than 22 mm because the weaker field requires the train to sink closer to generate enough repelling force to hold the 1,000 kg.
+                </label>
+                <label class="mc-option" onclick="selectMC(this, 'q2')">
+                    <input type="radio" name="q2" value="C" style="display:none;">
+                    C. It will be greater than 22 mm because a weaker field pushes the train higher into the air.
+                </label>
+                <label class="mc-option" onclick="selectMC(this, 'q2')">
+                    <input type="radio" name="q2" value="D" style="display:none;">
+                    D. The train will immediately crash into the track because any drop in power stops the levitation completely.
+                </label>
+
+                <button class="btn btn-check" onclick="checkQ2()">Check Answer</button>
+                <div class="feedback-box" id="fb-q2"></div>
+            </div>
+
+            <div class="question-content" id="q3">
+                <div class="q-text">Use Key Concepts 5 & 7 to complete the explanation below regarding the energy transfer happening in the system as mass is added.</div>
+                
+                <div style="line-height: 2.5; font-size: 1.05rem; padding: 15px; background: white; border: 1px solid #E2E8F0; border-radius: 6px;">
+                    When heavy cargo is added, it pushes the train down against the repelling magnetic force. Moving the train closer to the track against this strong force transfers more 
+                    <select class="inline-select" id="q3-drop1">
+                        <option value="">Choose...</option>
+                        <option value="kinetic">kinetic</option>
+                        <option value="potential">potential</option>
+                        <option value="thermal">thermal</option>
+                    </select> 
+                    energy into the magnetic 
+                    <select class="inline-select" id="q3-drop2">
+                        <option value="">Choose...</option>
+                        <option value="current">current</option>
+                        <option value="pole">pole</option>
+                        <option value="field">field</option>
+                    </select>.
+                </div>
+
+                <button class="btn btn-check" onclick="checkQ3()">Check Answer</button>
+                <div class="feedback-box" id="fb-q3"></div>
+            </div>
+
+            <div class="question-content" id="q4">
+                <div class="q-text">Look closely at the <strong>Rate of Change</strong> in the Data Log (Tab B). Notice how much the gap shrinks each time 500 kg is added. Complete the analysis below.</div>
+                
+                <div style="line-height: 2.5; font-size: 1.05rem; padding: 15px; background: white; border: 1px solid #E2E8F0; border-radius: 6px;">
+                    Going from 0 to 500 kg shrinks the gap by 
+                    <select class="inline-select" id="q4-drop1">
+                        <option value="">Choose...</option>
+                        <option value="5">5 mm</option>
+                        <option value="15">15 mm</option>
+                        <option value="35">35 mm</option>
+                    </select>. 
+                    However, going from 1,500 to 2,000 kg shrinks the gap by only 
+                    <select class="inline-select" id="q4-drop2">
+                        <option value="">Choose...</option>
+                        <option value="7">7 mm</option>
+                        <option value="12">12 mm</option>
+                        <option value="22">22 mm</option>
+                    </select>. 
+                    <br><br>Because it takes <em>more mass</em> to shrink the gap over <em>shorter distances</em>, this data proves that the magnetic repelling force gets 
+                    <select class="inline-select" id="q4-drop3">
+                        <option value="">Choose...</option>
+                        <option value="weaker">exponentially weaker</option>
+                        <option value="stronger">exponentially stronger</option>
+                        <option value="constant">stays constant</option>
+                    </select>
+                    the closer the train gets to the track.
+                </div>
+
+                <button class="btn btn-check" onclick="checkQ4()">Check Answer</button>
+                <div class="feedback-box" id="fb-q4"></div>
+            </div>
+
+            <div class="question-content" id="q5">
+                <div class="q-text"><strong>Engineering Challenge:</strong> The prototype in Tab A is scaled up to a real passenger train. Engineers realize that as passengers board at a station, the mass constantly increases, causing the train to slowly sink down and bounce uncomfortably.<br><br>Propose an automated computer-controlled solution using <strong>electromagnets</strong> (temporary magnets whose strength is controlled by electricity) to keep the gap distance <em>exactly</em> at 50 mm, no matter how many passengers board. Justify your design using physics.</div>
+                
+                <textarea id="q5-text" placeholder="Type your C.E.R. engineering proposal here..."></textarea>
+
+                <button class="btn btn-check" onclick="checkQ5()">Submit & View Scoring Rubric</button>
+                <div class="feedback-box" id="fb-q5"></div>
+            </div>
+
+            <div class="q-nav">
+                <button class="btn btn-secondary" onclick="prevQ()" id="btn-prev" style="visibility: hidden;">Back</button>
+                <button class="btn btn-primary" onclick="nextQ()" id="btn-next">Next Item</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSubTab(element, tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        let currentQ = 1;
+        const totalQ = 5;
+
+        function updateNav() {
+            document.getElementById('q-counter').innerText = `Item ${currentQ} of ${totalQ}`;
+            
+            document.querySelectorAll('.question-content').forEach((q, index) => {
+                if (index + 1 === currentQ) q.classList.add('active');
+                else q.classList.remove('active');
+            });
+
+            document.getElementById('btn-prev').style.visibility = currentQ === 1 ? 'hidden' : 'visible';
+            document.getElementById('btn-next').style.visibility = currentQ === totalQ ? 'hidden' : 'visible';
+        }
+
+        function nextQ() { if(currentQ < totalQ) { currentQ++; updateNav(); } }
+        function prevQ() { if(currentQ > 1) { currentQ--; updateNav(); } }
+
+        // --- SIMULATOR LOGIC ---
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const CW = canvas.width;
+        const CH = canvas.height;
+
+        let simState = { cargoMass: 0, targetGap: 50, currentGap: 50, animating: false };
+        const gapData = { 0: 50, 500: 35, 1000: 22, 1500: 12, 2000: 5 };
+
+        function updateSim() {
+            simState.cargoMass = parseInt(document.getElementById('slide-cargo').value);
+            document.getElementById('lbl-cargo-mass').innerText = simState.cargoMass + " kg";
+        }
+
+        function loadCargo() {
+            simState.targetGap = gapData[simState.cargoMass];
+            if (!simState.animating) {
+                simState.animating = true;
+                requestAnimationFrame(animateSim);
+            }
+        }
+
+        function drawSim() {
+            ctx.clearRect(0, 0, CW, CH);
+
+            // Track
+            let trackY = CH - 30;
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(0, trackY, CW, 30);
+            
+            // Track Magnet
+            ctx.fillStyle = '#EF4444';
+            ctx.fillRect(150, trackY, 100, 10);
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 10px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('N', 200, trackY + 9);
+
+            // Train
+            let trainY = trackY - simState.currentGap - 40; 
+            
+            // Train Magnet
+            ctx.fillStyle = '#EF4444';
+            ctx.fillRect(150, trainY + 30, 100, 10);
+            ctx.fillStyle = 'white';
+            ctx.fillText('N', 200, trainY + 39);
+
+            // Train Body
+            ctx.fillStyle = '#3B82F6';
+            ctx.beginPath();
+            ctx.moveTo(50, trainY + 30);
+            ctx.quadraticCurveTo(100, trainY, 150, trainY);
+            ctx.lineTo(250, trainY);
+            ctx.quadraticCurveTo(300, trainY, 350, trainY + 30);
+            ctx.fill();
+
+            // Cargo
+            let boxes = simState.cargoMass / 500;
+            ctx.fillStyle = '#8B4513';
+            ctx.strokeStyle = '#5C2E0B';
+            ctx.lineWidth = 1;
+            for(let i=0; i<boxes; i++) {
+                let bx = 160 + (i * 25);
+                ctx.fillRect(bx, trainY - 15, 20, 15);
+                ctx.strokeRect(bx, trainY - 15, 20, 15);
+            }
+
+            // Gap Line
+            ctx.strokeStyle = '#10B981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(100, trainY + 40);
+            ctx.lineTo(100, trackY);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#0F172A';
+            ctx.font = 'bold 12px Inter';
+            ctx.fillText(`Gap: ${Math.round(simState.currentGap)} mm`, 60, trackY - (simState.currentGap/2));
+        }
+
+        function animateSim() {
+            let diff = simState.targetGap - simState.currentGap;
+            simState.currentGap += diff * 0.1;
+            drawSim();
+            if (Math.abs(diff) > 0.5) { requestAnimationFrame(animateSim); } 
+            else { simState.currentGap = simState.targetGap; simState.animating = false; drawSim(); }
+        }
+
+        drawSim();
+
+        // --- SCORING LOGIC ---
+        function selectMC(element, qName) {
+            let options = document.getElementsByName(qName);
+            options.forEach(opt => opt.parentElement.classList.remove('selected'));
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+        }
+
+        function checkQ1() {
+            let selected = document.querySelector('input[name="q1"]:checked');
+            let fb = document.getElementById('fb-q1');
+            if (!selected) { fb.className = 'feedback-box incorrect'; fb.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Please select an answer.`; return; }
+            document.querySelectorAll('input[name="q1"]').forEach(opt => opt.parentElement.classList.remove('correct', 'incorrect'));
+
+            if (selected.value === 'B') {
+                selected.parentElement.classList.add('correct');
+                fb.className = 'feedback-box correct'; fb.innerHTML = `<strong>Correct! (1 Point)</strong> (Key Concept 8). The force gets stronger the closer the train gets to the track, balancing the new weight.`;
+            } else {
+                selected.parentElement.classList.add('incorrect');
+                fb.className = 'feedback-box incorrect'; fb.innerHTML = `<strong>Incorrect (0 Points).</strong> If the force was weaker, the 2,000kg load would have crashed completely into the track!`;
+            }
+        }
+
+        function checkQ2() {
+            let selected = document.querySelector('input[name="q2"]:checked');
+            let fb = document.getElementById('fb-q2');
+            if (!selected) { fb.className = 'feedback-box incorrect'; fb.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Please select an answer.`; return; }
+            document.querySelectorAll('input[name="q2"]').forEach(opt => opt.parentElement.classList.remove('correct', 'incorrect'));
+
+            if (selected.value === 'B') {
+                selected.parentElement.classList.add('correct');
+                fb.className = 'feedback-box correct'; fb.innerHTML = `<strong>Correct! (1 Point) DOK 3</strong> You successfully identified a hidden variable! Because their track has less power, it creates a weaker field. The train MUST sink closer to the track to find a force strong enough to hold up 1,000 kg.`;
+            } else {
+                selected.parentElement.classList.add('incorrect');
+                fb.className = 'feedback-box incorrect'; fb.innerHTML = `<strong>Incorrect (0 Points).</strong> If the field is weaker from the start, it won't be able to hold the train as high up in the air. It will have to sink down further to find a strong enough repelling force.`;
+            }
+        }
+
+        function checkQ3() {
+            let d1 = document.getElementById('q3-drop1'); let d2 = document.getElementById('q3-drop2'); let fb = document.getElementById('fb-q3');
+            [d1, d2].forEach(d => d.className = 'inline-select');
+            let score = 0;
+            if (d1.value === 'potential') { d1.classList.add('correct'); score++; } else d1.classList.add('incorrect');
+            if (d2.value === 'field') { d2.classList.add('correct'); score++; } else d2.classList.add('incorrect');
+
+            if (score === 2) { fb.className = 'feedback-box correct'; fb.innerHTML = `<strong>Correct! (1 Point)</strong> Great job applying Key Concepts 5 & 7!`; } 
+            else { fb.className = 'feedback-box incorrect'; fb.innerHTML = `<strong>Incorrect (0 Points).</strong> Review Key Concept 5. What kind of energy is stored?`; }
+        }
+
+        function checkQ4() {
+            let d1 = document.getElementById('q4-drop1'); let d2 = document.getElementById('q4-drop2'); let d3 = document.getElementById('q4-drop3'); let fb = document.getElementById('fb-q4');
+            [d1, d2, d3].forEach(d => d.className = 'inline-select');
+            let score = 0;
+            if (d1.value === '15') { d1.classList.add('correct'); score++; } else d1.classList.add('incorrect');
+            if (d2.value === '7') { d2.classList.add('correct'); score++; } else d2.classList.add('incorrect');
+            if (d3.value === 'stronger') { d3.classList.add('correct'); score++; } else d3.classList.add('incorrect');
+
+            if (score === 3) { fb.className = 'feedback-box correct'; fb.innerHTML = `<strong>Correct! (1 Point) DOK 3</strong> Phenomenal data analysis! You proved mathematically that magnetic force doesn't grow in a straight line; it grows exponentially as distance decreases!`; } 
+            else { fb.className = 'feedback-box incorrect'; fb.innerHTML = `<strong>Incorrect (0 Points).</strong> Check your math. 50 - 35 = ? And 12 - 5 = ? If it shrinks less when more mass is pushing down, what does that say about the force pushing up?`; }
+        }
+
+        function checkQ5() {
+            let text = document.getElementById('q5-text').value.trim();
+            let fb = document.getElementById('fb-q5');
+            if (text.length < 15) { fb.className = 'feedback-box incorrect'; fb.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Please type a detailed engineering proposal.`; return; }
+
+            fb.className = 'feedback-box info';
+            fb.innerHTML = `
+                <h4 style="margin-top:0; color: #1E3A8A;">MCA 4-Point Engineering Rubric (DOK 4):</h4>
+                <p>Self-evaluate your response based on the criteria below:</p>
+                <ul style="margin-bottom:0; padding-left: 20px;">
+                    <li><strong>Point 1:</strong> Did you identify that adding mass increases the downward force?</li>
+                    <li><strong>Point 2:</strong> Did you state the computer needs a sensor to detect when the gap drops below 50 mm?</li>
+                    <li><strong>Point 3:</strong> Did you propose that the computer should <strong>increase the electrical power</strong> to the electromagnets as passengers board?</li>
+                    <li><strong>Point 4:</strong> Did you explain that increasing electrical power creates a <strong>stronger magnetic field</strong>, pushing the train back up to exactly 50 mm?</li>
+                </ul>
+            `;
+        }
+    </script>
+</body>
+</html>
